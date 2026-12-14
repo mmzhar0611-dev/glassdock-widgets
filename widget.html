@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>GlassDock Widget</title>
+  <link rel="stylesheet" href="widget.css" />
+</head>
+<body>
+  <main class="widget-shell">
+    <header class="widget-header" data-tauri-drag-region>
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="widget-kicker">GLASSDOCK / WIDGET</span>
+      <button id="close-widget" class="close-button" type="button" title="Закрыть виджет" aria-label="Закрыть виджет">×</button>
+    </header>
+    <section id="widget-content" class="widget-content" aria-live="polite">
+      <div class="loading">Загрузка виджета…</div>
+    </section>
+    <footer class="widget-footer"><span>GLASSDOCK</span><span id="widget-status">LOCAL WIDGET</span></footer>
+  </main>
+  <script src="widget.js"></script>
+</body>
+</html>
