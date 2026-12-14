@@ -1,43 +1,60 @@
 # GlassDock Widgets
 
-A local-first Windows desktop widget studio built with Tauri 2 and Rust.
+A local-first Windows desktop widget studio. The repository currently contains a self-contained browser preview and a minimal Tauri 2 / Rust desktop shell.
 
-## Source archive
+## What works in the browser preview
 
-The complete 0.2.0 project source is available in [GlassDock-Widgets-0.2.0.zip](./GlassDock-Widgets-0.2.0.zip). It includes the browser preview, widget editor, Pomodoro timer, Tauri desktop scaffold, native telemetry commands, documentation, and CI workflow.
+- Clock, notes, tasks, and system-preview cards.
+- Create custom text widgets with compact or wide layouts and accent colors.
+- Drag cards to reorder them.
+- Edit notes, add tasks, remove cards, and save the board in localStorage.
+- Change the accent color and export the widget layout as JSON.
 
-## Highlights
+The system monitor card uses clearly labelled demo values in this preview. It does not read actual Windows telemetry yet.
 
-- Create, edit, duplicate, resize, recolor, and arrange personal text widgets.
-- Built-in clock, notes, tasks, Pomodoro, and system monitor cards.
-- Category filters, theme presets, local settings, and JSON import/export.
-- Tauri 2 floating windows: frameless, transparent, resizable, always-on-top, and hidden from the taskbar.
-- Rust CPU/RAM telemetry foundation.
-- No account, analytics, or telemetry upload.
+## Run the preview
 
-## Development
-
-Requirements: Node.js 22+, npm, Rust stable with the MSVC toolchain, Visual Studio C++ Build Tools, and WebView2 Runtime.
+Requirements: Node.js 22+ and npm.
 
 ```powershell
-npm install
-npm run check
-npm test
-npm run tauri:dev
-npm run tauri:build
-```
-
-The browser preview can also run without Rust:
-
-```bash
 npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:1420.
+Open http://127.0.0.1:1420. You can also open `index.html` directly for a no-build preview.
 
-## Current status
+## Run as a Tauri desktop app
 
-Version 0.2.0 is a development foundation, not a signed or release-tested installer. JavaScript syntax and smoke tests pass. The Rust/Tauri Windows build still needs verification in Windows CI.
+Requirements: Rust stable with the MSVC target, Visual Studio 2022 C++ Build Tools, and WebView2 Runtime.
 
-See [ROADMAP.md](./ROADMAP.md) and [SECURITY.md](./SECURITY.md).
+```powershell
+npm install
+npm run tauri:dev
+npm run tauri:build
+```
+
+The current Tauri shell opens the widget studio in a desktop window. Native floating widget windows, tray integration, real hardware telemetry, and desktop persistence are roadmap items rather than implemented features in this first GitHub milestone.
+
+## Project structure
+
+- `index.html` — self-contained browser preview and widget editor.
+- `package.json`, `vite.config.js` — frontend development and build scripts.
+- `src-tauri/` — Tauri 2 / Rust desktop shell and app configuration.
+- `ROADMAP.md` — planned native features.
+- `SECURITY.md` — local-data and widget-pack safety principles.
+
+## Development checks
+
+```powershell
+npm run check
+npm test
+npm run build
+```
+
+A Windows GitHub Actions workflow runs the frontend checks and validates the Rust desktop shell.
+
+## Privacy and safety
+
+No account, analytics, or telemetry upload is used by the preview. Widget text and layout stay in the local browser storage until you export them. Do not store passwords or tokens in widget text.
+
+See [ROADMAP.md](./ROADMAP.md), [SECURITY.md](./SECURITY.md), and [LICENSE](./LICENSE).
