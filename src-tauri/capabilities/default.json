@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "default",
-  "description": "Minimal permissions for the GlassDock main window.",
-  "windows": ["main"],
+  "identifier": "default-capability",
+  "description": "Default capability for the GlassDock main window and floating widgets.",
+  "windows": ["main", "widget-*"],
   "permissions": ["core:default"]
 }
