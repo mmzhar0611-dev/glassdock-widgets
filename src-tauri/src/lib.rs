@@ -1,14 +1,30 @@
-use std::sync::Mutex;
+use std::{
+    collections::HashMap,
+    sync::Mutex,
+};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sysinfo::System;
 use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder};
 
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 struct SystemStats {
     cpu_usage: f32,
     used_memory_gb: f64,
     total_memory_gb: f64,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WidgetPayload {
+    id: String,
+    #[serde(rename = "type")]
+    widget_type: String,
+    title: String,
+    text: Option<String>,
+    items: Option<Vec<String>>,
+    color: Option<String>,
 }
 
 #[tauri::command]
@@ -31,13 +47,49 @@ fn get_system_stats(system: State<'_, Mutex<System>>) -> Result<SystemStats, Str
 fn valid_widget_id(widget_id: &str) -> bool {
     !widget_id.is_empty()
         && widget_id.len() <= 80
-        && widget_id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && widget_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 #[tauri::command]
-async fn open_widget_window(app: tauri::AppHandle, widget_id: String) -> Result<(), String> {
+fn get_widget_data(
+    widget_id: String,
+    widgets: State<'_, Mutex<HashMap<String, WidgetPayload>>>,
+) -> Result<Option<WidgetPayload>, String> {
     if !valid_widget_id(&widget_id) {
         return Err("Invalid widget identifier".to_string());
+    }
+
+    let widgets = widgets
+        .lock()
+        .map_err(|error| format!("Widget store lock failed: {error}"))?;
+    Ok(widgets.get(&widget_id).cloned())
+}
+
+#[tauri::command]
+async fn open_widget_window(
+    app: tauri::AppHandle,
+    widgets: State<'_, Mutex<HashMap<String, WidgetPayload>>>,
+    widget: WidgetPayload,
+) -> Result<(), String> {
+    if !valid_widget_id(&widget.id) {
+        return Err("Invalid widget identifier".to_string());
+    }
+
+    if widget.title.len() > 80
+        || widget.text.as_ref().is_some_and(|text| text.len() > 4000)
+        || widget.items.as_ref().is_some_and(|items| items.len() > 100)
+    {
+        return Err("Widget content is too large".to_string());
+    }
+
+    let widget_id = widget.id.clone();
+    {
+        let mut store = widgets
+            .lock()
+            .map_err(|error| format!("Widget store lock failed: {error}"))?;
+        store.insert(widget_id.clone(), widget);
     }
 
     let label = format!("widget-{widget_id}");
@@ -82,8 +134,10 @@ fn close_widget_window(app: tauri::AppHandle, widget_id: String) -> Result<(), S
 pub fn run() {
     tauri::Builder::default()
         .manage(Mutex::new(System::new_all()))
+        .manage(Mutex::new(HashMap::<String, WidgetPayload>::new()))
         .invoke_handler(tauri::generate_handler![
             get_system_stats,
+            get_widget_data,
             open_widget_window,
             close_widget_window
         ])
