@@ -31,8 +31,14 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "category": "Utility",
-    "shortDescription": "A customizable desktop widget studio"
+    "shortDescription": "A customizable desktop widget studio",
+    "icon": [
+      "icons/icon.ico"
+    ]
   }
 }
